@@ -1,138 +1,129 @@
-import os
-import logging
-from pathlib import Path
+"""
+Main bot application for SpeakFlow English.
 
-from dotenv import load_dotenv
-from openai import OpenAI
+Coordinates all modules and handles bot lifecycle.
+"""
+
+import sys
 from telegram import Update
 from telegram.ext import (
     Application,
     CommandHandler,
     MessageHandler,
-    ContextTypes,
+    CallbackQueryHandler,
     filters,
 )
 
-load_dotenv()
+from config import Config
+from utils.logger import setup_logger
 
-# --- Configuration ---
-TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-OPENROUTER_API_KEY = os.environ["OPENROUTER_API_KEY"]
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
-OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
-MAX_HISTORY = int(os.getenv("MAX_HISTORY_MESSAGES", "20"))
-KNOWLEDGE_BASE_PATH = os.getenv("KNOWLEDGE_BASE_PATH", "knowledge_base.txt")
-BOT_NAME = os.getenv("BOT_NAME", "Support Bot")
+# Import all command handlers
+from handlers.start import start_command
+from handlers.help import help_command
+from handlers.menu import menu_command
+from handlers.reset import reset_command
+from handlers.courses import courses_command
+from handlers.prices import prices_command
+from handlers.teachers import teachers_command
+from handlers.reviews import reviews_command
+from handlers.faq import faq_command
+from handlers.contact import contact_command
+from handlers.booking import book_command, handle_booking_input
+from handlers.conversation import handle_message
+from handlers.callbacks import button_callback
 
-# --- Knowledge Base ---
-def load_knowledge_base() -> str:
-    kb_path = Path(KNOWLEDGE_BASE_PATH)
-    if not kb_path.exists():
-        logging.warning(f"Knowledge base not found at {kb_path}, using empty KB")
-        return "No knowledge base configured."
-    return kb_path.read_text(encoding="utf-8").strip()
+# Import services
+from services.conversation_manager import ConversationManager
 
-KNOWLEDGE_BASE = load_knowledge_base()
+logger = setup_logger("bot.main")
 
-# --- System Prompt ---
-SYSTEM_PROMPT = (
-    "You are a helpful customer support assistant. "
-    "Answer questions based ONLY on the following knowledge base. "
-    "If the answer is not in the knowledge base, politely say you don't have "
-    "that information and suggest the customer contact support directly.\n"
-    "Answer in the same language the customer writes in.\n\n"
-    "=== KNOWLEDGE BASE ===\n"
-    f"{KNOWLEDGE_BASE}\n"
-    "=== END KNOWLEDGE BASE ==="
-)
 
-# --- OpenAI Client (pointed at OpenRouter) ---
-client = OpenAI(
-    base_url=OPENROUTER_BASE_URL,
-    api_key=OPENROUTER_API_KEY,
-)
-
-# --- Conversation History ---
-def get_history(context: ContextTypes.DEFAULT_TYPE) -> list[dict]:
-    if "history" not in context.user_data:
-        context.user_data["history"] = []
-    return context.user_data["history"]
-
-def add_to_history(context: ContextTypes.DEFAULT_TYPE, role: str, content: str) -> None:
-    history = get_history(context)
-    history.append({"role": role, "content": content})
-    if len(history) > MAX_HISTORY * 2:
-        context.user_data["history"] = history[-(MAX_HISTORY * 2):]
-
-# --- LLM Call ---
-def get_ai_response(conversation_history: list[dict]) -> str:
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + conversation_history
-    try:
-        response = client.chat.completions.create(
-            model=OPENROUTER_MODEL,
-            messages=messages,
-            max_tokens=1024,
-            temperature=0.7,
-            extra_headers={
-                "X-Title": BOT_NAME,
-            },
-        )
-        return response.choices[0].message.content or "Sorry, I couldn't generate a response."
-    except Exception as e:
-        logging.error(f"OpenRouter API error: {e}")
-        return "Sorry, I'm having trouble processing your request right now. Please try again later."
-
-# --- Telegram Handlers ---
-async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    context.user_data["history"] = []
-    await update.message.reply_text(
-        "Hello! I'm your customer support assistant. How can I help you today?\n\n"
-        "Use /reset to start a new conversation."
-    )
-
-async def reset_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    context.user_data["history"] = []
-    await update.message.reply_text("Conversation cleared! How can I help you?")
-
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    user_message = update.message.text
-    if not user_message:
-        return
-
-    await update.message.chat.send_action("typing")
-
-    add_to_history(context, "user", user_message)
-    history = get_history(context)
-    ai_response = get_ai_response(history)
-    add_to_history(context, "assistant", ai_response)
-
-    if len(ai_response) <= 4096:
-        await update.message.reply_text(ai_response)
-    else:
-        for i in range(0, len(ai_response), 4096):
-            await update.message.reply_text(ai_response[i : i + 4096])
-
-# --- Main ---
 def main() -> None:
-    logging.basicConfig(
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        level=logging.INFO,
-    )
+    """
+    Main entry point for the bot.
 
-    app = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
+    Initializes the application, registers handlers, and starts polling.
+    """
+    try:
+        # Validate configuration
+        Config.validate()
 
-    app.add_handler(CommandHandler("start", start_command))
-    app.add_handler(CommandHandler("reset", reset_command))
-    app.add_handler(
-        MessageHandler(
-            filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE,
-            handle_message,
+        logger.info("=" * 50)
+        logger.info("SpeakFlow English Bot Starting")
+        logger.info(f"Model: {Config.OPENROUTER_MODEL}")
+        logger.info(f"AI Chat: {'Enabled' if Config.ENABLE_AI_CHAT else 'Disabled'}")
+        logger.info(f"Booking: {'Enabled' if Config.ENABLE_BOOKING else 'Disabled'}")
+        logger.info("=" * 50)
+
+        # Create application
+        app = Application.builder().token(Config.TELEGRAM_BOT_TOKEN).build()
+
+        # Register command handlers
+        app.add_handler(CommandHandler("start", start_command))
+        app.add_handler(CommandHandler("help", help_command))
+        app.add_handler(CommandHandler("menu", menu_command))
+        app.add_handler(CommandHandler("reset", reset_command))
+        app.add_handler(CommandHandler("courses", courses_command))
+        app.add_handler(CommandHandler("prices", prices_command))
+        app.add_handler(CommandHandler("teachers", teachers_command))
+        app.add_handler(CommandHandler("reviews", reviews_command))
+        app.add_handler(CommandHandler("faq", faq_command))
+        app.add_handler(CommandHandler("contact", contact_command))
+
+        if Config.ENABLE_BOOKING:
+            app.add_handler(CommandHandler("book", book_command))
+
+        # Register callback query handler (for inline buttons)
+        app.add_handler(CallbackQueryHandler(button_callback))
+
+        # Register message handler for booking flow and AI chat
+        async def message_router(update: Update, context) -> None:
+            """Route messages to appropriate handler based on state."""
+            state = ConversationManager.get_state(context)
+
+            # Check if in booking flow
+            if ConversationManager.is_in_booking_flow(context):
+                await handle_booking_input(update, context)
+            elif Config.ENABLE_AI_CHAT:
+                # Regular AI conversation
+                await handle_message(update, context)
+            else:
+                # AI chat disabled
+                await update.message.reply_text(
+                    "Используйте команды меню для навигации. /help для списка команд."
+                )
+
+        app.add_handler(
+            MessageHandler(
+                filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE,
+                message_router
+            )
         )
-    )
 
-    logging.info(f"Bot started with model: {OPENROUTER_MODEL}")
-    logging.info(f"Knowledge base loaded: {len(KNOWLEDGE_BASE)} characters")
-    app.run_polling(drop_pending_updates=True)
+        logger.info("All handlers registered successfully")
+
+        # Log knowledge base status
+        kb_files = ["company", "courses", "teachers", "testimonials", "pricing", "faq", "policies"]
+        loaded_files = []
+        for kb_file in kb_files:
+            if Config.get_knowledge_file(f"{kb_file}.txt"):
+                loaded_files.append(kb_file)
+
+        logger.info(f"Knowledge base loaded: {len(loaded_files)}/{len(kb_files)} files")
+        if loaded_files:
+            logger.info(f"Loaded: {', '.join(loaded_files)}")
+
+        # Start the bot
+        logger.info("Starting bot polling...")
+        app.run_polling(drop_pending_updates=True)
+
+    except ValueError as e:
+        logger.error(f"Configuration error: {e}")
+        logger.error("Please check your environment variables in .env file")
+        sys.exit(1)
+    except Exception as e:
+        logger.error(f"Fatal error: {e}", exc_info=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
