@@ -7,6 +7,7 @@ Manages the booking flow state machine.
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from content import BOOKING_START, BOOKING_EMAIL, BOOKING_PHONE
 from services.booking_manager import BookingManager
 from services.conversation_manager import ConversationManager, ConversationState
 from utils.keyboards import (
@@ -37,16 +38,9 @@ async def book_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     # Start booking flow
     BookingManager.start_booking(context)
 
-    keyboard = get_booking_courses_keyboard()
-    message_text = (
-        "📝 <b>Запись на пробное занятие</b>\n\n"
-        "Отлично! Давайте запишем вас на бесплатный пробный урок (60 минут).\n\n"
-        "Шаг 1/5: Выберите курс, который вас интересует:"
-    )
-
     await update.message.reply_text(
-        message_text,
-        reply_markup=keyboard,
+        BOOKING_START,
+        reply_markup=get_booking_courses_keyboard(),
         parse_mode="HTML"
     )
 
@@ -69,14 +63,9 @@ async def handle_booking_input(update: Update, context: ContextTypes.DEFAULT_TYP
         success, error = BookingManager.set_name(context, user_input)
 
         if success:
-            message_text = (
-                "✅ Отлично!\n\n"
-                "Шаг 3/5: Введите ваш email для отправки подтверждения:"
-            )
-            keyboard = get_cancel_keyboard()
             await update.message.reply_text(
-                message_text,
-                reply_markup=keyboard
+                f"✅ Отлично!\n\n{BOOKING_EMAIL}",
+                reply_markup=get_cancel_keyboard()
             )
         else:
             await update.message.reply_text(
@@ -88,14 +77,9 @@ async def handle_booking_input(update: Update, context: ContextTypes.DEFAULT_TYP
         success, error = BookingManager.set_email(context, user_input)
 
         if success:
-            message_text = (
-                "✅ Отлично!\n\n"
-                "Шаг 4/5: Введите ваш телефон (или напишите 'пропустить'):"
-            )
-            keyboard = get_cancel_keyboard()
             await update.message.reply_text(
-                message_text,
-                reply_markup=keyboard
+                f"✅ Отлично!\n\n{BOOKING_PHONE}",
+                reply_markup=get_cancel_keyboard()
             )
         else:
             await update.message.reply_text(

@@ -1,14 +1,10 @@
-"""
-Start command handler.
-
-Displays welcome message and main menu when user starts the bot.
-"""
+"""Start command handler."""
 
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from content import WELCOME_TEXT
 from services.conversation_manager import ConversationManager
-from utils.formatters import format_welcome_message
 from utils.keyboards import get_main_menu_keyboard
 from utils.logger import setup_logger, log_command
 
@@ -16,30 +12,18 @@ logger = setup_logger("handlers.start")
 
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """
-    Handle /start command.
-
-    Clears conversation history and shows welcome message with main menu.
-
-    Args:
-        update: Telegram update object
-        context: Telegram context object
-    """
     user_id = update.effective_user.id
     log_command(logger, user_id, "/start")
 
-    # Clear conversation history
     ConversationManager.clear_history(context)
     ConversationManager.reset_state(context)
 
-    # Send welcome message with main menu
-    welcome_text = format_welcome_message()
-    keyboard = get_main_menu_keyboard()
+    name = update.effective_user.first_name or ""
+    welcome = WELCOME_TEXT.format(name=f", {name}" if name else "")
 
-    await update.message.reply_text(
-        welcome_text,
-        reply_markup=keyboard,
-        parse_mode="HTML"
+    msg = await update.message.reply_text(
+        welcome,
+        reply_markup=get_main_menu_keyboard(),
+        parse_mode="HTML",
     )
-
-    logger.info(f"User {user_id} started the bot")
+    context.user_data["menu_message_id"] = msg.message_id

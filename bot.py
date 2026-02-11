@@ -1,11 +1,7 @@
-"""
-Main bot application for SpeakFlow English.
-
-Coordinates all modules and handles bot lifecycle.
-"""
+"""Main bot application for SpeakFlow English."""
 
 import sys
-from telegram import Update
+from telegram import Update, BotCommand
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -17,7 +13,6 @@ from telegram.ext import (
 from config import Config
 from utils.logger import setup_logger
 
-# Import all command handlers
 from handlers.start import start_command
 from handlers.help import help_command
 from handlers.menu import menu_command
@@ -32,20 +27,31 @@ from handlers.booking import book_command, handle_booking_input
 from handlers.conversation import handle_message
 from handlers.callbacks import button_callback
 
-# Import services
 from services.conversation_manager import ConversationManager
 
 logger = setup_logger("bot.main")
 
 
-def main() -> None:
-    """
-    Main entry point for the bot.
+async def post_init(application: Application) -> None:
+    """Set bot commands for the Menu button (left of text input)."""
+    commands = [
+        BotCommand("start", "Запустить бота"),
+        BotCommand("menu", "Главное меню"),
+        BotCommand("courses", "Каталог курсов"),
+        BotCommand("prices", "Цены и скидки"),
+        BotCommand("teachers", "Преподаватели"),
+        BotCommand("book", "Пробное занятие"),
+        BotCommand("faq", "Частые вопросы"),
+        BotCommand("reviews", "Отзывы студентов"),
+        BotCommand("contact", "Контакты"),
+        BotCommand("help", "Помощь"),
+    ]
+    await application.bot.set_my_commands(commands)
+    logger.info("Bot commands menu set successfully")
 
-    Initializes the application, registers handlers, and starts polling.
-    """
+
+def main() -> None:
     try:
-        # Validate configuration
         Config.validate()
 
         logger.info("=" * 50)
@@ -55,10 +61,9 @@ def main() -> None:
         logger.info(f"Booking: {'Enabled' if Config.ENABLE_BOOKING else 'Disabled'}")
         logger.info("=" * 50)
 
-        # Create application
-        app = Application.builder().token(Config.TELEGRAM_BOT_TOKEN).build()
+        app = Application.builder().token(Config.TELEGRAM_BOT_TOKEN).post_init(post_init).build()
 
-        # Register command handlers
+        # Command handlers
         app.add_handler(CommandHandler("start", start_command))
         app.add_handler(CommandHandler("help", help_command))
         app.add_handler(CommandHandler("menu", menu_command))
@@ -73,53 +78,39 @@ def main() -> None:
         if Config.ENABLE_BOOKING:
             app.add_handler(CommandHandler("book", book_command))
 
-        # Register callback query handler (for inline buttons)
+        # Callback query handler
         app.add_handler(CallbackQueryHandler(button_callback))
 
-        # Register message handler for booking flow and AI chat
+        # Text message handler
         async def message_router(update: Update, context) -> None:
-            """Route messages to appropriate handler based on state."""
-            state = ConversationManager.get_state(context)
-
-            # Check if in booking flow
             if ConversationManager.is_in_booking_flow(context):
                 await handle_booking_input(update, context)
             elif Config.ENABLE_AI_CHAT:
-                # Regular AI conversation
                 await handle_message(update, context)
             else:
-                # AI chat disabled
                 await update.message.reply_text(
-                    "Используйте команды меню для навигации. /help для списка команд."
+                    "Используйте /menu для навигации."
                 )
 
         app.add_handler(
             MessageHandler(
                 filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE,
-                message_router
+                message_router,
             )
         )
 
         logger.info("All handlers registered successfully")
 
-        # Log knowledge base status
+        # Knowledge base status
         kb_files = ["company", "courses", "teachers", "testimonials", "pricing", "faq", "policies"]
-        loaded_files = []
-        for kb_file in kb_files:
-            if Config.get_knowledge_file(f"{kb_file}.txt"):
-                loaded_files.append(kb_file)
+        loaded = [f for f in kb_files if Config.get_knowledge_file(f"{f}.txt")]
+        logger.info(f"Knowledge base: {len(loaded)}/{len(kb_files)} files")
 
-        logger.info(f"Knowledge base loaded: {len(loaded_files)}/{len(kb_files)} files")
-        if loaded_files:
-            logger.info(f"Loaded: {', '.join(loaded_files)}")
-
-        # Start the bot
         logger.info("Starting bot polling...")
         app.run_polling(drop_pending_updates=True)
 
     except ValueError as e:
         logger.error(f"Configuration error: {e}")
-        logger.error("Please check your environment variables in .env file")
         sys.exit(1)
     except Exception as e:
         logger.error(f"Fatal error: {e}", exc_info=True)

@@ -17,10 +17,10 @@ class Config:
     """Central configuration class for the bot."""
 
     # Telegram Configuration
-    TELEGRAM_BOT_TOKEN: str = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    TELEGRAM_BOT_TOKEN: str = os.environ.get("TELEGRAM_BOT_TOKEN", "8497886979:AAHYHW2HSHHeQEmPcoFQjreKvJnEErOQtR8")
 
     # OpenRouter Configuration
-    OPENROUTER_API_KEY: str = os.environ.get("OPENROUTER_API_KEY", "")
+    OPENROUTER_API_KEY: str = os.environ.get("OPENROUTER_API_KEY", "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")
     OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
     OPENROUTER_BASE_URL: str = os.getenv(
         "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"

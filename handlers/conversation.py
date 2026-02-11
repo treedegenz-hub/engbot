@@ -1,71 +1,72 @@
-"""
-Conversation handler for AI chat.
-
-Handles free-form messages from users and generates AI responses.
-"""
+"""Conversation handler for AI chat."""
 
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from content import AI_ERROR_TEXT
 from services.ai_service import AIService
 from services.conversation_manager import ConversationManager
 from utils.logger import setup_logger, log_error
 from utils.formatters import split_long_message
+from utils.keyboards import get_smart_ai_keyboard, get_ai_menu_keyboard
 
 logger = setup_logger("handlers.conversation")
 
-# Initialize AI service
 ai_service = AIService()
 
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """
-    Handle regular text messages with AI.
-
-    Args:
-        update: Telegram update object
-        context: Telegram context object
-    """
     user_id = update.effective_user.id
     user_message = update.message.text
 
     if not user_message:
         return
 
-    # Show typing indicator
+    # Delete old menu message to avoid scroll clutter
+    menu_msg_id = context.user_data.get("menu_message_id")
+    if menu_msg_id:
+        try:
+            await context.bot.delete_message(
+                chat_id=update.effective_chat.id,
+                message_id=menu_msg_id,
+            )
+        except Exception:
+            pass
+        context.user_data.pop("menu_message_id", None)
+
     await update.message.chat.send_action("typing")
 
     try:
-        # Add user message to history
         ConversationManager.add_message(context, "user", user_message)
-
-        # Get conversation history
         history = ConversationManager.get_history(context)
 
-        # Get AI response
         ai_response = ai_service.get_response(
             messages=history,
             user_id=user_id,
             context="general",
-            use_cache=True
+            use_cache=True,
         )
 
-        # Add AI response to history
         ConversationManager.add_message(context, "assistant", ai_response)
 
-        # Send response (split if too long)
+        # Build smart keyboard based on conversation context
+        last_section = context.user_data.get("last_section")
+        keyboard = get_smart_ai_keyboard(user_message, ai_response, last_section)
+
         parts = split_long_message(ai_response)
-        for part in parts:
-            await update.message.reply_text(part)
+
+        if len(parts) == 1:
+            await update.message.reply_text(parts[0], reply_markup=keyboard)
+        else:
+            for part in parts[:-1]:
+                await update.message.reply_text(part)
+            await update.message.reply_text(parts[-1], reply_markup=keyboard)
 
         logger.info(f"AI response sent to user {user_id}")
 
     except Exception as e:
         log_error(logger, e, "AI conversation")
-        error_message = (
-            "😔 Извините, произошла ошибка при обработке вашего сообщения. "
-            "Пожалуйста, попробуйте позже или свяжитесь с поддержкой:\n\n"
-            "📧 support@speakflow-english.com\n"
-            "📱 +7 495 123 45 67"
+        await update.message.reply_text(
+            AI_ERROR_TEXT,
+            reply_markup=get_ai_menu_keyboard(),
         )
-        await update.message.reply_text(error_message)
