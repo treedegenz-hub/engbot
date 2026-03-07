@@ -1,7 +1,8 @@
 """
-Configuration module for SpeakFlow English bot.
+Configuration module for the business bot template.
 
 This module handles all environment variables, validation, and default values.
+Edit .env file to configure your bot — see .env.example for all options.
 """
 
 import os
@@ -16,18 +17,33 @@ load_dotenv()
 class Config:
     """Central configuration class for the bot."""
 
-    # Telegram Configuration
+    # Telegram Configuration (required — set in .env)
     TELEGRAM_BOT_TOKEN: str = os.environ.get("TELEGRAM_BOT_TOKEN", "8497886979:AAHYHW2HSHHeQEmPcoFQjreKvJnEErOQtR8")
 
-    # OpenRouter Configuration
-    OPENROUTER_API_KEY: str = os.environ.get("OPENROUTER_API_KEY", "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")
+    # OpenRouter Configuration (required — set in .env)
+    OPENROUTER_API_KEY: str = os.environ.get("OPENROUTER_API_KEY", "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")
     OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
     OPENROUTER_BASE_URL: str = os.getenv(
         "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"
     )
 
-    # Bot Configuration
-    BOT_NAME: str = os.getenv("BOT_NAME", "SpeakFlow English Support")
+    # Brand Identity
+    BOT_NAME: str = os.getenv("BOT_NAME", "My Business Bot")
+    BRAND_NAME: str = os.getenv("BRAND_NAME", "My Business")
+
+    # Contact Information
+    CONTACT_WEBSITE: str = os.getenv("CONTACT_WEBSITE", "https://speakflow-english.com")
+    CONTACT_EMAIL: str = os.getenv("CONTACT_EMAIL", "support@speakflow-english.com")
+    CONTACT_PHONE: str = os.getenv("CONTACT_PHONE", "+7 981 547 23 14, +7 911 464 32 45")
+    CONTACT_HOURS: str = os.getenv("CONTACT_HOURS", "Пн-Пт 10:00-19:00")
+
+    # Localization
+    CURRENCY_SYMBOL: str = os.getenv("CURRENCY_SYMBOL", "₽")
+    TIMEZONE_LABEL: str = os.getenv("TIMEZONE_LABEL", "МСК")
+
+    # Booking
+    BOOKING_PLATFORM: str = os.getenv("BOOKING_PLATFORM", "Zoom")
+
     MAX_HISTORY_MESSAGES: int = int(os.getenv("MAX_HISTORY_MESSAGES", "20"))
 
     # AI Configuration
@@ -62,10 +78,13 @@ class Config:
             ValueError: If required configuration is missing.
         """
         if not cls.TELEGRAM_BOT_TOKEN:
-            raise ValueError("TELEGRAM_BOT_TOKEN environment variable is required")
+            raise ValueError("TELEGRAM_BOT_TOKEN is required — set it in .env file")
 
         if not cls.OPENROUTER_API_KEY:
-            raise ValueError("OPENROUTER_API_KEY environment variable is required")
+            raise ValueError("OPENROUTER_API_KEY is required — set it in .env file")
+
+        if not cls.BRAND_NAME:
+            raise ValueError("BRAND_NAME is required — set it in .env file")
 
         if cls.MAX_HISTORY_MESSAGES < 1:
             raise ValueError("MAX_HISTORY_MESSAGES must be at least 1")

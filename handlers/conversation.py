@@ -22,13 +22,14 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if not user_message:
         return
 
-    # Delete old menu message to avoid scroll clutter
+    # Remove keyboard from old menu message (don't delete the message)
     menu_msg_id = context.user_data.get("menu_message_id")
     if menu_msg_id:
         try:
-            await context.bot.delete_message(
+            await context.bot.edit_message_reply_markup(
                 chat_id=update.effective_chat.id,
                 message_id=menu_msg_id,
+                reply_markup=None,
             )
         except Exception:
             pass

@@ -7,6 +7,7 @@ Manages the multi-step booking process for trial lessons.
 from typing import Optional, Dict
 from telegram.ext import ContextTypes
 
+from content import BOOKING_COURSES, BOOKING_TIME_SLOTS
 from services.conversation_manager import ConversationManager, ConversationState
 from utils.validators import validate_email, validate_phone, validate_name
 from utils.logger import setup_logger
@@ -17,24 +18,9 @@ logger = setup_logger("booking_manager")
 class BookingManager:
     """Manages booking flow state machine."""
 
-    # Course name mappings for display
-    COURSE_NAMES = {
-        "book_a1a2": "General English A1-A2 (Beginner)",
-        "book_b1b2": "General English B1-B2 (Intermediate)",
-        "book_speaking": "Speaking Booster",
-        "book_business": "Business English",
-        "book_exam": "IELTS/TOEFL Preparation",
-        "book_it": "IT English",
-        "book_relocation": "English for Relocation",
-    }
-
-    # Time slot mappings for display
-    TIME_SLOTS = {
-        "time_morning": "Утро (08:00-09:00 МСК)",
-        "time_afternoon": "День (13:00-14:00 МСК)",
-        "time_evening": "Вечер (19:00-20:00 МСК)",
-        "time_late": "Поздний вечер (20:30-21:30 МСК)",
-    }
+    # Imported from content.py — edit there to customize
+    COURSE_NAMES = BOOKING_COURSES
+    TIME_SLOTS = BOOKING_TIME_SLOTS
 
     @staticmethod
     def start_booking(context: ContextTypes.DEFAULT_TYPE) -> None:

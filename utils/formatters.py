@@ -1,10 +1,11 @@
 """
-Message formatting utilities for SpeakFlow English bot.
+Message formatting utilities for bot template.
 
 Provides consistent message formatting across all bot responses.
 """
 
 from typing import Dict, List, Optional
+from config import Config
 
 
 def format_welcome_message() -> str:
@@ -15,8 +16,8 @@ def format_welcome_message() -> str:
         Formatted welcome message
     """
     return (
-        "👋 Добро пожаловать в SpeakFlow English!\n\n"
-        "Я AI-помощник онлайн-школы английского языка. "
+        f"👋 Добро пожаловать в {Config.BRAND_NAME}!\n\n"
+        "Я AI-помощник. "
         "Помогу вам узнать о наших курсах, преподавателях, ценах "
         "и записаться на пробное занятие.\n\n"
         "Выберите интересующий раздел в меню ниже или задайте вопрос в чате 👇"
@@ -113,15 +114,17 @@ def format_contact_info() -> str:
     Returns:
         Formatted contact info
     """
-    return (
-        "📞 <b>Контактная информация</b>\n\n"
-        "🌐 Сайт: https://speakflow-english.com\n"
-        "📧 Email: support@speakflow-english.com\n"
-        "📱 Телефон: +7 495 123 45 67\n\n"
-        "⏰ <b>Часы работы поддержки:</b>\n"
-        "Понедельник – Пятница: 10:00 – 19:00 МСК\n\n"
-        "💬 Telegram-бот работает 24/7"
-    )
+    lines = ["📞 <b>Контактная информация</b>\n"]
+    if Config.CONTACT_WEBSITE:
+        lines.append(f"🌐 Сайт: {Config.CONTACT_WEBSITE}")
+    if Config.CONTACT_EMAIL:
+        lines.append(f"📧 Email: {Config.CONTACT_EMAIL}")
+    if Config.CONTACT_PHONE:
+        lines.append(f"📱 Телефон: {Config.CONTACT_PHONE}")
+    if Config.CONTACT_HOURS:
+        lines.append(f"\n⏰ <b>Часы работы поддержки:</b>\n{Config.CONTACT_HOURS}")
+    lines.append("\n💬 Telegram-бот работает 24/7")
+    return "\n".join(lines)
 
 
 def format_booking_confirmation(
@@ -242,12 +245,12 @@ def format_schedule_info() -> str:
     return (
         "📅 <b>Расписание занятий</b>\n\n"
         "<b>Групповые занятия:</b>\n"
-        "🌅 Утро: 08:00 – 09:00 МСК\n"
-        "☀️ День: 13:00 – 14:00 МСК\n"
-        "🌙 Вечер: 19:00 – 20:00 МСК\n"
-        "🌃 Поздний вечер: 20:30 – 21:30 МСК\n\n"
+        f"🌅 Утро: 08:00 – 09:00 {Config.TIMEZONE_LABEL}\n"
+        f"☀️ День: 13:00 – 14:00 {Config.TIMEZONE_LABEL}\n"
+        f"🌙 Вечер: 19:00 – 20:00 {Config.TIMEZONE_LABEL}\n"
+        f"🌃 Поздний вечер: 20:30 – 21:30 {Config.TIMEZONE_LABEL}\n\n"
         "<b>Speaking Clubs:</b>\n"
-        "Суббота: 11:00 и 18:00 МСК\n\n"
-        "📍 Все занятия проходят в Zoom\n"
+        f"Суббота: 11:00 и 18:00 {Config.TIMEZONE_LABEL}\n\n"
+        f"📍 Все занятия проходят в {Config.BOOKING_PLATFORM}\n"
         "⏰ Расписание подбирается с учётом вашего часового пояса"
     )

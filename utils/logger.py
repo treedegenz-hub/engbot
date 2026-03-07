@@ -1,5 +1,5 @@
 """
-Logging configuration for SpeakFlow English bot.
+Logging configuration for bot template.
 
 Provides structured logging with different formats and levels.
 """
@@ -12,7 +12,7 @@ from config import Config
 
 
 def setup_logger(
-    name: str = "speakflow_bot", level: Optional[str] = None
+    name: str = "bot", level: Optional[str] = None
 ) -> logging.Logger:
     """
     Setup and configure logger for the bot.

@@ -1,4 +1,4 @@
-"""Main bot application for SpeakFlow English."""
+"""Main bot application — universal template."""
 
 import sys
 from telegram import Update, BotCommand
@@ -34,18 +34,8 @@ logger = setup_logger("bot.main")
 
 async def post_init(application: Application) -> None:
     """Set bot commands for the Menu button (left of text input)."""
-    commands = [
-        BotCommand("start", "Запустить бота"),
-        BotCommand("menu", "Главное меню"),
-        BotCommand("courses", "Каталог курсов"),
-        BotCommand("prices", "Цены и скидки"),
-        BotCommand("teachers", "Преподаватели"),
-        BotCommand("book", "Пробное занятие"),
-        BotCommand("faq", "Частые вопросы"),
-        BotCommand("reviews", "Отзывы студентов"),
-        BotCommand("contact", "Контакты"),
-        BotCommand("help", "Помощь"),
-    ]
+    from content import BOT_COMMANDS
+    commands = [BotCommand(cmd, desc) for cmd, desc in BOT_COMMANDS]
     await application.bot.set_my_commands(commands)
     logger.info("Bot commands menu set successfully")
 
@@ -55,7 +45,7 @@ def main() -> None:
         Config.validate()
 
         logger.info("=" * 50)
-        logger.info("SpeakFlow English Bot Starting")
+        logger.info(f"{Config.BRAND_NAME} Bot Starting")
         logger.info(f"Model: {Config.OPENROUTER_MODEL}")
         logger.info(f"AI Chat: {'Enabled' if Config.ENABLE_AI_CHAT else 'Disabled'}")
         logger.info(f"Booking: {'Enabled' if Config.ENABLE_BOOKING else 'Disabled'}")

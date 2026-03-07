@@ -1,7 +1,12 @@
-"""Inline keyboard builders for SpeakFlow English bot."""
+"""Inline keyboard builders — auto-generated from content.py catalogs."""
 
 from typing import Optional
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+from content import (
+    COURSE_CATALOG, TEACHER_CATALOG, FAQ_CATALOG,
+    BOOKING_COURSES, BOOKING_TIME_SLOTS,
+)
 
 
 def get_main_menu_keyboard() -> InlineKeyboardMarkup:
@@ -29,39 +34,25 @@ def get_main_menu_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(keyboard)
 
 
+# ── Courses (auto-generated from COURSE_CATALOG) ──
+
 def get_courses_keyboard() -> InlineKeyboardMarkup:
-    keyboard = [
-        [
-            InlineKeyboardButton("📗 Beginner A1-A2", callback_data="course_a1a2"),
-            InlineKeyboardButton("📙 Intermediate B1-B2", callback_data="course_b1b2"),
-        ],
-        [
-            InlineKeyboardButton("🗣 Speaking Booster", callback_data="course_speaking"),
-            InlineKeyboardButton("💼 Business English", callback_data="course_business"),
-        ],
-        [
-            InlineKeyboardButton("🎯 IELTS / TOEFL", callback_data="course_exam"),
-            InlineKeyboardButton("💻 IT English", callback_data="course_it"),
-        ],
-        [
-            InlineKeyboardButton("✈️ Для переезда", callback_data="course_relocation"),
-        ],
-        [InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")],
-    ]
+    keyboard = []
+    row = []
+    for course_id, emoji, label in COURSE_CATALOG:
+        row.append(InlineKeyboardButton(f"{emoji} {label}", callback_data=course_id))
+        if len(row) == 2:
+            keyboard.append(row)
+            row = []
+    if row:
+        keyboard.append(row)
+    keyboard.append([InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")])
     return InlineKeyboardMarkup(keyboard)
 
 
 def get_course_detail_keyboard(course_id: str) -> InlineKeyboardMarkup:
-    book_map = {
-        "course_a1a2": "book_a1a2",
-        "course_b1b2": "book_b1b2",
-        "course_speaking": "book_speaking",
-        "course_business": "book_business",
-        "course_exam": "book_exam",
-        "course_it": "book_it",
-        "course_relocation": "book_relocation",
-    }
-    book_id = book_map.get(course_id, "menu_book")
+    # Derive booking callback: "course_a1a2" -> "book_a1a2"
+    book_id = "book_" + course_id.removeprefix("course_")
     keyboard = [
         [InlineKeyboardButton("📝 Записаться на пробное", callback_data=book_id)],
         [
@@ -72,26 +63,19 @@ def get_course_detail_keyboard(course_id: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(keyboard)
 
 
+# ── Teachers (auto-generated from TEACHER_CATALOG) ──
+
 def get_teachers_list_keyboard() -> InlineKeyboardMarkup:
-    keyboard = [
-        [
-            InlineKeyboardButton("👩‍🏫 Марина С.", callback_data="teacher_marina"),
-            InlineKeyboardButton("👨‍🏫 Дмитрий П.", callback_data="teacher_dmitry"),
-        ],
-        [
-            InlineKeyboardButton("👩‍🏫 Анна И.", callback_data="teacher_anna"),
-            InlineKeyboardButton("👩‍🏫 Елена С.", callback_data="teacher_elena"),
-        ],
-        [
-            InlineKeyboardButton("👨‍🏫 Александр К.", callback_data="teacher_kozlov"),
-            InlineKeyboardButton("👩‍🏫 Ольга М.", callback_data="teacher_olga"),
-        ],
-        [
-            InlineKeyboardButton("👨‍🏫 Михаил В.", callback_data="teacher_mikhail"),
-            InlineKeyboardButton("👩‍🏫 Виктория Л.", callback_data="teacher_victoria"),
-        ],
-        [InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")],
-    ]
+    keyboard = []
+    row = []
+    for teacher_id, emoji, label in TEACHER_CATALOG:
+        row.append(InlineKeyboardButton(f"{emoji} {label}", callback_data=teacher_id))
+        if len(row) == 2:
+            keyboard.append(row)
+            row = []
+    if row:
+        keyboard.append(row)
+    keyboard.append([InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")])
     return InlineKeyboardMarkup(keyboard)
 
 
@@ -103,23 +87,20 @@ def get_teacher_detail_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(keyboard)
 
 
+# ── FAQ (auto-generated from FAQ_CATALOG) ──
+
 def get_faq_categories_keyboard() -> InlineKeyboardMarkup:
-    keyboard = [
-        [
-            InlineKeyboardButton("📖 О курсах", callback_data="faq_courses"),
-            InlineKeyboardButton("💳 Оплата", callback_data="faq_payment"),
-        ],
-        [
-            InlineKeyboardButton("📅 Расписание", callback_data="faq_schedule"),
-            InlineKeyboardButton("👥 Группы", callback_data="faq_groups"),
-        ],
-        [
-            InlineKeyboardButton("🎓 Сертификаты", callback_data="faq_certificates"),
-            InlineKeyboardButton("💻 Техподдержка", callback_data="faq_support"),
-        ],
-        [InlineKeyboardButton("💬 Не нашли ответ? Спросите AI", callback_data="menu_recommend")],
-        [InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")],
-    ]
+    keyboard = []
+    row = []
+    for faq_id, emoji, label in FAQ_CATALOG:
+        row.append(InlineKeyboardButton(f"{emoji} {label}", callback_data=faq_id))
+        if len(row) == 2:
+            keyboard.append(row)
+            row = []
+    if row:
+        keyboard.append(row)
+    keyboard.append([InlineKeyboardButton("💬 Не нашли ответ? Спросите AI", callback_data="menu_recommend")])
+    keyboard.append([InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")])
     return InlineKeyboardMarkup(keyboard)
 
 
@@ -131,30 +112,25 @@ def get_faq_answer_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(keyboard)
 
 
+# ── Booking (auto-generated from BOOKING_COURSES / BOOKING_TIME_SLOTS) ──
+
 def get_booking_courses_keyboard() -> InlineKeyboardMarkup:
-    keyboard = [
-        [InlineKeyboardButton("📗 General English A1-A2", callback_data="book_a1a2")],
-        [InlineKeyboardButton("📙 General English B1-B2", callback_data="book_b1b2")],
-        [InlineKeyboardButton("🗣 Speaking Booster", callback_data="book_speaking")],
-        [InlineKeyboardButton("💼 Business English", callback_data="book_business")],
-        [InlineKeyboardButton("🎯 IELTS/TOEFL Preparation", callback_data="book_exam")],
-        [InlineKeyboardButton("💻 IT English", callback_data="book_it")],
-        [InlineKeyboardButton("✈️ English for Relocation", callback_data="book_relocation")],
-        [InlineKeyboardButton("❌ Отменить", callback_data="booking_cancel")],
-    ]
+    keyboard = []
+    for book_id, display_name in BOOKING_COURSES.items():
+        keyboard.append([InlineKeyboardButton(display_name, callback_data=book_id)])
+    keyboard.append([InlineKeyboardButton("❌ Отменить", callback_data="booking_cancel")])
     return InlineKeyboardMarkup(keyboard)
 
 
 def get_booking_time_keyboard() -> InlineKeyboardMarkup:
-    keyboard = [
-        [InlineKeyboardButton("🌅 Утро (08:00–09:00)", callback_data="time_morning")],
-        [InlineKeyboardButton("☀️ День (13:00–14:00)", callback_data="time_afternoon")],
-        [InlineKeyboardButton("🌙 Вечер (19:00–20:00)", callback_data="time_evening")],
-        [InlineKeyboardButton("🌃 Поздний вечер (20:30–21:30)", callback_data="time_late")],
-        [InlineKeyboardButton("❌ Отменить", callback_data="booking_cancel")],
-    ]
+    keyboard = []
+    for time_id, display_name in BOOKING_TIME_SLOTS.items():
+        keyboard.append([InlineKeyboardButton(display_name, callback_data=time_id)])
+    keyboard.append([InlineKeyboardButton("❌ Отменить", callback_data="booking_cancel")])
     return InlineKeyboardMarkup(keyboard)
 
+
+# ── Utility keyboards ──
 
 def get_back_to_menu_keyboard() -> InlineKeyboardMarkup:
     keyboard = [[InlineKeyboardButton("⬅️ Меню", callback_data="back_to_menu")]]
@@ -229,7 +205,6 @@ def get_smart_ai_keyboard(
     # Build keyboard rows
     keyboard = []
     if buttons:
-        # Put action buttons in rows of 2
         for i in range(0, len(buttons), 2):
             keyboard.append(buttons[i : i + 2])
 

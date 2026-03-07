@@ -78,10 +78,11 @@ class AIService:
                     },
                 )
 
-                response_text = (
+                raw_text = (
                     response.choices[0].message.content
                     or "Извините, не смог сформировать ответ."
                 )
+                response_text = self._clean_markdown(raw_text)
 
                 # Cache the response
                 if cache_key:
@@ -123,13 +124,22 @@ class AIService:
         # Load knowledge base files
         knowledge_base = self._load_knowledge_base()
 
+        contact_hint = ""
+        if Config.CONTACT_EMAIL:
+            contact_hint += f" ({Config.CONTACT_EMAIL})"
+        if Config.CONTACT_PHONE:
+            contact_hint += f" ({Config.CONTACT_PHONE})"
+
         base_prompt = (
-            "Ты полезный AI-помощник онлайн-школы английского языка SpeakFlow English. "
+            f"Ты полезный AI-помощник компании {Config.BRAND_NAME}. "
             "Отвечай на вопросы ТОЛЬКО на основе предоставленной базы знаний. "
             "Если ответа нет в базе знаний, вежливо скажи, что у тебя нет этой информации, "
-            "и предложи клиенту связаться с поддержкой напрямую.\n"
+            f"и предложи клиенту связаться с поддержкой напрямую{contact_hint}.\n"
             "Отвечай на том же языке, на котором пишет пользователь.\n"
-            "Будь дружелюбным, профессиональным и полезным.\n\n"
+            "Будь дружелюбным, профессиональным и полезным.\n"
+            "ВАЖНО: НЕ используй markdown-форматирование в ответах. "
+            "Никаких звёздочек (*), двойных звёздочек (**), решёток (#) и других markdown-символов. "
+            "Пиши простым текстом. Можно использовать эмодзи и переносы строк для структуры.\n\n"
         )
 
         # Context-specific instructions
@@ -228,6 +238,19 @@ class AIService:
             for key, _ in sorted_keys[:20]:  # Remove 20 oldest
                 del self._cache[key]
 
+    @staticmethod
+    def _clean_markdown(text: str) -> str:
+        """Remove markdown formatting from AI response for Telegram plain text."""
+        import re
+        # Remove bold **text** and __text__
+        text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
+        text = re.sub(r'__(.+?)__', r'\1', text)
+        # Remove italic *text* and _text_ (but not emojis/bullets)
+        text = re.sub(r'(?<!\w)\*(?!\s)(.+?)(?<!\s)\*(?!\w)', r'\1', text)
+        # Remove markdown headers ### text
+        text = re.sub(r'^#{1,6}\s+', '', text, flags=re.MULTILINE)
+        return text
+
     def _get_fallback_response(self) -> str:
         """
         Get fallback response when AI is unavailable.
@@ -235,13 +258,16 @@ class AIService:
         Returns:
             Fallback message
         """
-        return (
-            "😔 Извините, AI-помощник временно недоступен. "
-            "Пожалуйста, попробуйте через несколько минут или свяжитесь с нашей поддержкой:\n\n"
-            "📧 support@speakflow-english.com\n"
-            "📱 +7 495 123 45 67\n\n"
-            "Мы работаем Пн-Пт с 10:00 до 19:00 МСК."
-        )
+        msg = "😔 Извините, AI-помощник временно недоступен. Пожалуйста, попробуйте через несколько минут."
+        if Config.CONTACT_EMAIL or Config.CONTACT_PHONE:
+            msg += "\n\nСвяжитесь с поддержкой:"
+            if Config.CONTACT_EMAIL:
+                msg += f"\n📧 {Config.CONTACT_EMAIL}"
+            if Config.CONTACT_PHONE:
+                msg += f"\n📱 {Config.CONTACT_PHONE}"
+        if Config.CONTACT_HOURS:
+            msg += f"\n\nМы работаем {Config.CONTACT_HOURS}."
+        return msg
 
     def clear_cache(self) -> None:
         """Clear the response cache."""

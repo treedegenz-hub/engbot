@@ -1,9 +1,18 @@
 """
-╔══════════════════════════════════════════════════════════════╗
-║         ВЕСЬ ТЕКСТ БОТА SpeakFlow English                   ║
-║   Редактируйте этот файл чтобы изменить любой текст бота   ║
-╚══════════════════════════════════════════════════════════════╝
++=====================================================+
+|         UNIVERSAL BOT TEMPLATE — CONTENT FILE       |
+|                                                     |
+|  Edit THIS FILE to customize all bot text.          |
+|  Brand name & contacts are read from .env           |
+|  (see .env.example).                                |
+|                                                     |
+|  To add/remove a course, teacher, or FAQ category:  |
+|  1. Edit the CATALOG list (buttons auto-update)     |
+|  2. Edit the INFO dict (detail text)                |
++=====================================================+
 """
+
+from config import Config
 
 # ──────────────────────────────────────────
 #  ПРИВЕТСТВИЕ /start
@@ -12,7 +21,7 @@
 # {name} будет заменено на имя пользователя
 WELCOME_TEXT = (
     "Привет{name}! 👋\n\n"
-    "Я — бот онлайн-школы <b>SpeakFlow English</b>.\n"
+    f"Я — бот <b>{Config.BRAND_NAME}</b>.\n"
     "Помогу узнать о курсах, ценах, преподавателях "
     "и записаться на бесплатное пробное занятие.\n\n"
     "Выберите раздел или задайте вопрос в чате 👇"
@@ -42,12 +51,43 @@ HELP_TEXT = (
 )
 
 # ──────────────────────────────────────────
-#  КАТАЛОГ КУРСОВ
+#  КОМАНДЫ БОТА (меню Telegram)
 # ──────────────────────────────────────────
 
+BOT_COMMANDS = [
+    ("start", "Запустить бота"),
+    ("menu", "Главное меню"),
+    ("courses", "Каталог курсов"),
+    ("prices", "Цены и скидки"),
+    ("teachers", "Преподаватели"),
+    ("book", "Пробное занятие"),
+    ("faq", "Частые вопросы"),
+    ("reviews", "Отзывы студентов"),
+    ("contact", "Контакты"),
+    ("help", "Помощь"),
+]
+
+# ══════════════════════════════════════════
+#  КУРСЫ
+#  — COURSE_CATALOG: кнопки (id, emoji, label)
+#  — COURSE_INFO: подробный текст по каждому id
+# ══════════════════════════════════════════
+
+# Catalog: list of (callback_id, emoji, button_label)
+# Keyboards auto-generate from this list!
+COURSE_CATALOG = [
+    ("course_a1a2", "📗", "Beginner A1-A2"),
+    ("course_b1b2", "📙", "Intermediate B1-B2"),
+    ("course_speaking", "🗣", "Speaking Booster"),
+    ("course_business", "💼", "Business English"),
+    ("course_exam", "🎯", "IELTS / TOEFL"),
+    ("course_it", "💻", "IT English"),
+    ("course_relocation", "✈️", "Для переезда"),
+]
+
 COURSES_INTRO = (
-    "📚 <b>Курсы SpeakFlow English</b>\n\n"
-    "7 программ для любых целей.\n"
+    f"📚 <b>Курсы {Config.BRAND_NAME}</b>\n\n"
+    f"{len(COURSE_CATALOG)} программ для любых целей.\n"
     "Выберите курс для подробностей:"
 )
 
@@ -131,9 +171,9 @@ COURSE_INFO = {
     ),
 }
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  ЦЕНЫ
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 
 PRICES_TEXT = (
     "💰 <b>Стоимость обучения</b>\n\n"
@@ -152,13 +192,26 @@ PRICES_TEXT = (
     "🎁 Пробное занятие — бесплатно!"
 )
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  ПРЕПОДАВАТЕЛИ
-# ──────────────────────────────────────────
+#  — TEACHER_CATALOG: кнопки (id, emoji, label)
+#  — TEACHER_INFO: подробный текст по каждому id
+# ══════════════════════════════════════════
+
+TEACHER_CATALOG = [
+    ("teacher_marina", "👩‍🏫", "Марина С."),
+    ("teacher_dmitry", "👨‍🏫", "Дмитрий П."),
+    ("teacher_anna", "👩‍🏫", "Анна И."),
+    ("teacher_elena", "👩‍🏫", "Елена С."),
+    ("teacher_kozlov", "👨‍🏫", "Александр К."),
+    ("teacher_olga", "👩‍🏫", "Ольга М."),
+    ("teacher_mikhail", "👨‍🏫", "Михаил В."),
+    ("teacher_victoria", "👩‍🏫", "Виктория Л."),
+]
 
 TEACHERS_INTRO = (
     "👨‍🏫 <b>Наши преподаватели</b>\n\n"
-    "8 сертифицированных специалистов (CELTA, DELTA).\n"
+    f"{len(TEACHER_CATALOG)} сертифицированных специалистов (CELTA, DELTA).\n"
     "Все — уровень C2 Proficiency.\n\n"
     "Выберите преподавателя:"
 )
@@ -169,7 +222,7 @@ TEACHER_INFO = {
         "Основатель и академический директор\n\n"
         "🎓 CELTA, DELTA, MA in Applied Linguistics\n"
         "📈 15 лет опыта · C2 Proficiency\n\n"
-        "Автор учебной программы SpeakFlow. "
+        f"Автор учебной программы {Config.BRAND_NAME}. "
         "Создала методику, по которой 2000+ студентов заговорили на английском."
     ),
     "teacher_dmitry": (
@@ -230,26 +283,26 @@ TEACHER_INFO = {
     ),
 }
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  РАСПИСАНИЕ
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 
 SCHEDULE_TEXT = (
     "📅 <b>Расписание занятий</b>\n\n"
     "<b>Групповые занятия:</b>\n"
-    "🌅 Утро: 08:00–09:00 МСК\n"
-    "☀️ День: 13:00–14:00 МСК\n"
-    "🌙 Вечер: 19:00–20:00 МСК\n"
-    "🌃 Поздний вечер: 20:30–21:30 МСК\n\n"
+    f"🌅 Утро: 08:00–09:00 {Config.TIMEZONE_LABEL}\n"
+    f"☀️ День: 13:00–14:00 {Config.TIMEZONE_LABEL}\n"
+    f"🌙 Вечер: 19:00–20:00 {Config.TIMEZONE_LABEL}\n"
+    f"🌃 Поздний вечер: 20:30–21:30 {Config.TIMEZONE_LABEL}\n\n"
     "<b>Speaking Club:</b>\n"
-    "Суббота: 11:00 и 18:00 МСК\n\n"
-    "📍 Все занятия — в Zoom\n"
+    f"Суббота: 11:00 и 18:00 {Config.TIMEZONE_LABEL}\n\n"
+    f"📍 Все занятия — в {Config.BOOKING_PLATFORM}\n"
     "⏰ Подбирается под ваш часовой пояс"
 )
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  ОТЗЫВЫ
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 
 REVIEWS_TEXT = (
     "⭐ <b>Отзывы студентов</b>\n\n"
@@ -268,9 +321,20 @@ REVIEWS_TEXT = (
     "📊 <b>4.9/5</b> рейтинг · <b>2000+</b> выпускников · <b>95%</b> довольных"
 )
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  FAQ
-# ──────────────────────────────────────────
+#  — FAQ_CATALOG: кнопки (id, emoji, label)
+#  — FAQ_ANSWERS: подробный текст по каждому id
+# ══════════════════════════════════════════
+
+FAQ_CATALOG = [
+    ("faq_courses", "📖", "О курсах"),
+    ("faq_payment", "💳", "Оплата"),
+    ("faq_schedule", "📅", "Расписание"),
+    ("faq_groups", "👥", "Группы"),
+    ("faq_certificates", "🎓", "Сертификаты"),
+    ("faq_support", "💻", "Техподдержка"),
+]
 
 FAQ_INTRO = "❓ <b>Часто задаваемые вопросы</b>\n\nВыберите тему:"
 
@@ -299,7 +363,7 @@ FAQ_ANSWERS = {
     "faq_schedule": (
         "📅 <b>Расписание</b>\n\n"
         "<b>Время занятий?</b>\n"
-        "Утро 08:00, день 13:00, вечер 19:00, поздний 20:30 МСК.\n\n"
+        f"Утро 08:00, день 13:00, вечер 19:00, поздний 20:30 {Config.TIMEZONE_LABEL}.\n\n"
         "<b>Можно ли сменить расписание?</b>\n"
         "Да, через координатора при наличии мест.\n\n"
         "<b>Длительность урока?</b>\n"
@@ -327,54 +391,76 @@ FAQ_ANSWERS = {
     "faq_support": (
         "💻 <b>Техподдержка</b>\n\n"
         "<b>Как связаться?</b>\n"
-        "📧 support@speakflow-english.com\n"
-        "📱 +7 495 123 45 67\n\n"
-        "<b>Часы работы</b>\n"
-        "Пн-Пт 10:00–19:00 МСК. Бот — 24/7.\n\n"
-        "<b>Проблемы с Zoom?</b>\n"
+        + (f"📧 {Config.CONTACT_EMAIL}\n" if Config.CONTACT_EMAIL else "")
+        + (f"📱 {Config.CONTACT_PHONE}\n" if Config.CONTACT_PHONE else "")
+        + "\n<b>Часы работы</b>\n"
+        f"{Config.CONTACT_HOURS}. Бот — 24/7.\n\n"
+        f"<b>Проблемы с {Config.BOOKING_PLATFORM}?</b>\n"
         "Напишите в поддержку — поможем за 5 минут."
     ),
 }
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  КОНТАКТЫ
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 
-CONTACT_TEXT = (
-    "📞 <b>Контакты</b>\n\n"
-    "🌐 speakflow-english.com\n"
-    "📧 support@speakflow-english.com\n"
-    "📱 +7 495 123 45 67\n\n"
-    "⏰ Поддержка: Пн–Пт 10:00–19:00 МСК\n"
-    "🤖 Бот работает 24/7"
-)
+_contact_lines = [f"📞 <b>Контакты</b>\n"]
+if Config.CONTACT_WEBSITE:
+    _contact_lines.append(f"🌐 {Config.CONTACT_WEBSITE}")
+if Config.CONTACT_EMAIL:
+    _contact_lines.append(f"📧 {Config.CONTACT_EMAIL}")
+if Config.CONTACT_PHONE:
+    _contact_lines.append(f"📱 {Config.CONTACT_PHONE}")
+_contact_lines.append(f"\n⏰ Поддержка: {Config.CONTACT_HOURS}")
+_contact_lines.append("🤖 Бот работает 24/7")
+CONTACT_TEXT = "\n".join(_contact_lines)
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  AI-ПОМОЩНИК
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 
 AI_INTRO_TEXT = (
-    "🤖 <b>AI-помощник SpeakFlow</b>\n\n"
-    "Я знаю всё о школе! Напишите вопрос:\n\n"
+    f"🤖 <b>AI-помощник {Config.BRAND_NAME}</b>\n\n"
+    "Я знаю всё о нас! Напишите вопрос:\n\n"
     "• «Какой курс подойдёт для уровня B1?»\n"
     "• «Хочу подготовиться к IELTS за 3 месяца»\n"
     "• «Сколько стоит индивидуальное занятие?»\n\n"
     "Просто напишите в чат 👇"
 )
 
-AI_ERROR_TEXT = (
-    "Произошла ошибка. Попробуйте позже или свяжитесь:\n"
-    "📧 support@speakflow-english.com\n"
-    "📱 +7 495 123 45 67"
-)
+_error_lines = ["Произошла ошибка. Попробуйте позже или свяжитесь:"]
+if Config.CONTACT_EMAIL:
+    _error_lines.append(f"📧 {Config.CONTACT_EMAIL}")
+if Config.CONTACT_PHONE:
+    _error_lines.append(f"📱 {Config.CONTACT_PHONE}")
+AI_ERROR_TEXT = "\n".join(_error_lines)
 
-# ──────────────────────────────────────────
+# ══════════════════════════════════════════
 #  БРОНИРОВАНИЕ
-# ──────────────────────────────────────────
+#  — BOOKING_COURSES: {book_id: display_name}
+#  — BOOKING_TIME_SLOTS: {time_id: display_name}
+# ══════════════════════════════════════════
+
+BOOKING_COURSES = {
+    "book_a1a2": "📗 General English A1-A2",
+    "book_b1b2": "📙 General English B1-B2",
+    "book_speaking": "🗣 Speaking Booster",
+    "book_business": "💼 Business English",
+    "book_exam": "🎯 IELTS/TOEFL Preparation",
+    "book_it": "💻 IT English",
+    "book_relocation": "✈️ English for Relocation",
+}
+
+BOOKING_TIME_SLOTS = {
+    "time_morning": f"🌅 Утро (08:00–09:00 {Config.TIMEZONE_LABEL})",
+    "time_afternoon": f"☀️ День (13:00–14:00 {Config.TIMEZONE_LABEL})",
+    "time_evening": f"🌙 Вечер (19:00–20:00 {Config.TIMEZONE_LABEL})",
+    "time_late": f"🌃 Поздний вечер (20:30–21:30 {Config.TIMEZONE_LABEL})",
+}
 
 BOOKING_START = (
     "📝 <b>Запись на пробное занятие</b>\n\n"
-    "Бесплатный урок — 60 минут в Zoom.\n"
+    f"Бесплатный урок — 60 минут в {Config.BOOKING_PLATFORM}.\n"
     "Шаг 1/5 — Выберите курс:"
 )
 
@@ -401,6 +487,6 @@ BOOKING_CONFIRMED = (
     "⏰ Время: {time}\n"
     "📧 Email: {email}\n"
     "{phone_line}"
-    "\n📩 На ваш email отправлено подтверждение и ссылка на Zoom.\n\n"
+    f"\n📩 На ваш email отправлено подтверждение и ссылка на {Config.BOOKING_PLATFORM}.\n\n"
     "До встречи на занятии! 🎉"
 )
